@@ -447,3 +447,16 @@ console.log('Passed: shared spouse centered between two partners and heart shown
  for(const route of routes.filter(r=>r.key.endsWith('-stem'))) assert.equal(new Set(route.points.map(p=>p[0])).size,1,'Simple lineage stems are vertical');
  console.log('Passed: single-child ancestor chain aligns vertically without splitting couples.');
 }
+
+// A child beneath a parent's card must still connect visibly to both co-parents.
+{
+ context.junctionFixture={positions:new Map([['leonardo',{x:110,y:110}],['ambrosia',{x:320,y:110}],['carolina',{x:110,y:365}]]),families:[{parents:['leonardo','ambrosia'],children:['carolina']}]};
+ context.data={people:['leonardo','ambrosia','carolina'].map(id=>({id})),links:[parent('carolina','leonardo'),parent('carolina','ambrosia'),spouse('leonardo','ambrosia')],visible:['leonardo','ambrosia','carolina']};
+ const routes=vm.runInContext('familyRoutes(junctionFixture)',context);
+ const stem=routes.find(route=>route.key.endsWith('-stem'));
+ assert.equal(stem.points[0][0],215,'Co-parent trunk starts between both cards, never behind one parent');
+ assert(routes.some(route=>route.key.endsWith('-child-carolina')));
+ const parentsRoute=routes.find(route=>route.key.endsWith('-parents'));
+ assert.equal(parentsRoute.points.length,2);
+ console.log('Passed: co-parent junction stays visible when the child aligns with one parent after refresh.');
+}

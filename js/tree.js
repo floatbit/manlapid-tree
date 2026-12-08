@@ -521,7 +521,10 @@ function familyRoutes(layout) {
       .filter((other) => other !== f)
       .flatMap((other) => other.children.map((id) => positions.get(id)))
       .filter((p) => p.y > rowY && p.y <= Math.min(...cs.map((c) => c.y)));
-    let trunk = cs.length === 1 && cs[0].x >= left && cs[0].x <= right ? cs[0].x : center;
+    // A co-parent trunk must start in the visible gap between their cards.
+    // Aligning it with a child beneath either parent's card hides the junction
+    // and makes the other parent appear disconnected after a fresh layout.
+    let trunk = cs.length === 1 && cs[0].x >= left + 90 && cs[0].x <= right - 90 ? cs[0].x : center;
     const blocked = (x) =>
       foreignDrops.some((p) => Math.abs(p.x - x) < 14) ||
       stems.some((stem) => stem.rowY === rowY && Math.abs(stem.x - x) < 14);
@@ -538,7 +541,7 @@ function familyRoutes(layout) {
           paired.add([f.parents[i], f.parents[j]].sort().join('|'));
     }
     const stem =
-      trunk >= left && trunk <= right
+      (ps.length === 1 || (trunk >= left + 90 && trunk <= right - 90))
         ? [
             [trunk, start],
             [trunk, bus],
